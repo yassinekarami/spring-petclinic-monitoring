@@ -42,7 +42,7 @@ jobs:
         source: "github"
 
         # Using GitHub token from the github context
-        github_pat: $GITHUB_TOKEN
+        github_pat: ${{env.GITHUB_TOKEN}}
 
         s2i: "1.2"
         tkn: "0.17"
