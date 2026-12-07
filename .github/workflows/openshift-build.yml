@@ -43,12 +43,12 @@ jobs:
       - name: Code checkout
         uses: actions/checkout@v4
       
-      - name: Install CLI tools from GitHub
-        uses: redhat-actions/openshift-tools-installer@v3
-        source: "github"
-        github_pat: ${{env.GITHUB_TOKEN}}
-        s2i: "1.2"
-        tkn: "0.17"
+      # - name: Install CLI tools from GitHub
+      #   uses: redhat-actions/openshift-tools-installer@v3
+      #   source: "github"
+      #   github_pat: ${{env.GITHUB_TOKEN}}
+      #   s2i: "1.2"
+      #   tkn: "0.17"
       
       - name: Authenticate and set context
         uses: redhat-actions/oc-login@v2
