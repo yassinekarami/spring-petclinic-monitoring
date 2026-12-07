@@ -7,7 +7,7 @@ env:
 
   GITHUB_TOKEN: "${{secrets.GITHUB_TOKEN}}"
   OPENSHIFT_TOKEN: "${{secrets.OPENSHIFT_TOKEN}}"
-  OPENSHIFT_SERVER_URL: "{{env.OPENSHIFT_SERVER_URL}}"
+  OPENSHIFT_SERVER_URL: "{{var.OPENSHIFT_SERVER_URL}}"
 
 jobs:
 
@@ -37,15 +37,15 @@ jobs:
       - name: Install CLI tools from GitHub
         uses: redhat-actions/openshift-tools-installer@v3
         with:
-        # Search through these projects' GitHub releases, instead of the OpenShift Mirror.
-        # https://docs.github.com/en/actions/reference/authentication-in-a-workflow
-        source: "github"
+          # Search through these projects' GitHub releases, instead of the OpenShift Mirror.
+          # https://docs.github.com/en/actions/reference/authentication-in-a-workflow
+          source: "github"
 
-        # Using GitHub token from the github context
-        github_pat: ${{env.GITHUB_TOKEN}}
+          # Using GitHub token from the github context
+          github_pat: ${{env.GITHUB_TOKEN}}
 
-        s2i: "1.2"
-        tkn: "0.17"
+          s2i: "1.2"
+          tkn: "0.17"
 
       - name: Authenticate and set context
         uses: redhat-actions/oc-login@v2
