@@ -1,0 +1,91 @@
+name: Build Openshift image
+
+on:
+  workflow_dispatch:
+    inputs:
+      CREATE_IMAGESTREAM:
+        description: "Boolean indicating if the ImageStream has to be created"
+        required: false
+        default: false
+        type: boolean
+      CREATE_BUILDCONFIG:
+        description: "Boolean indicating if the BuildConfig has to be created"
+        required: false
+        default: false
+        type: boolean
+
+env:
+  GITHUB_TOKEN: "${{secrets.GITHUB_TOKEN}}"
+  OPENSHIFT_TOKEN: "${{secrets.OPENSHIFT_TOKEN}}"
+  OPENSHIFT_SERVER_URL: "{{env.OPENSHIFT_SERVER_URL}}"
+
+jobs:
+
+  variable:
+    name: Check variables
+    runs-on: ubuntu-latest
+    environment: env
+
+    steps:
+      - name: Check environment variables
+        run: |
+          [ -n "$GITHUB_TOKEN" ] && echo "GITHUB_TOKEN is set" || echo "GITHUB_TOKEN is NOT set"
+          [ -n "$OPENSHIFT_TOKEN" ] && echo "OPENSHIFT_TOKEN is set" || echo "OPENSHIFT_TOKEN is NOT set"
+          [ -n "$OPENSHIFT_SERVER_URL" ] && echo "OPENSHIFT_SERVER_URL is set" || echo "OPENSHIFT_SERVER_URL is NOT set"
+          [ -n "$CREATE_IMAGESTREAM" ] && echo "CREATE_IMAGESTREAM is set" || echo "CREATE_IMAGESTREAM is NOT set"
+
+  openshift_build:
+    name: Build
+    runs-on: ubuntu-latest
+    environment: env
+
+    steps:
+      - name: Code checkout
+        uses: actions/checkout@v4
+      
+      - name: Install CLI tools from GitHub
+        uses: redhat-actions/openshift-tools-installer@v3
+        source: "github"
+        github_pat: ${{env.GITHUB_TOKEN}}
+        s2i: "1.2"
+        tkn: "0.17"
+      
+      - name: Authenticate and set context
+        uses: redhat-actions/oc-login@v2
+        env:
+          # These can be stored in secrets, if desired.
+          OPENSHIFT_USER: yassinekarami-dev
+          OPENSHIFT_NAMESPACE: ${{ env.OPENSHIFT_NAMESPACE }}
+        
+        with:
+          openshift_server_url: "${{env.OPENSHIFT_SERVER_URL}}"
+          openshift_token: "${{env.OPENSHIFT_TOKEN}}"
+          insecure_skip_tls_verify: true
+          namespace: ${{ env.OPENSHIFT_NAMESPACE }}
+      
+      - name: Verify OpenShift connection
+        working-directory: infrastructure/openshift
+        run: |
+          oc whoami
+          oc project
+          oc get pods
+      
+      - name: Create ImageStream
+        working-directory: infrastructure/openshift
+        if: ${{inputs.CREATE_IMAGESTREAM}}
+        run: |
+            oc apply -f petclinic-imagestream.yml
+
+      - name: Create BuildConfig
+        working-directory: infrastructure/openshift
+        if: ${{inputs.CREATE_BUILDCONFIG}}
+        run: |
+          oc apply -f build-config.yml
+
+      - name: Run BuildConfig
+        working-directory: infrastructure/openshift
+        run: |
+          oc start-build petclinic-build --wait --follow
+
+
+

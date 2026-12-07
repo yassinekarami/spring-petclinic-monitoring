@@ -1,0 +1,21 @@
+kind: "BuildConfig"
+apiVersion: "v1"
+metadata:
+  name: "petclinic-build" 
+spec:
+  runPolicy: "Serial" 
+
+  source: 
+    git:
+      uri: https://github.com/yassinekarami/spring-petclinic-monitoring.git
+    
+  strategy: 
+    sourceStrategy:
+      from:
+          kind: "ImageStreamTag"
+          name: 'ubi8-openjdk-17:1.18'
+          namespace: "openshift"
+  output: 
+    to:
+      kind: "ImageStreamTag"
+      name: "petclinic:latest"

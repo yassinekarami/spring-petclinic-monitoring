@@ -1,0 +1,74 @@
+name: Openshift deployment
+
+on:
+  workflow_dispatch:
+
+env:
+
+  GITHUB_TOKEN: "${{secrets.GITHUB_TOKEN}}"
+  OPENSHIFT_TOKEN: "${{secrets.OPENSHIFT_TOKEN}}"
+  OPENSHIFT_SERVER_URL: "{{env.OPENSHIFT_SERVER_URL}}"
+
+jobs:
+
+  variable:
+    name: Check variables
+    runs-on: ubuntu-latest
+    environment: env
+
+    steps:
+      - name: Check environment variables
+        run: |
+          [ -n "$GITHUB_TOKEN" ] && echo "GITHUB_TOKEN is set" || echo "GITHUB_TOKEN is NOT set"
+          [ -n "$OPENSHIFT_TOKEN" ] && echo "OPENSHIFT_TOKEN is set" || echo "OPENSHIFT_TOKEN is NOT set"
+          [ -n "$OPENSHIFT_SERVER_url" ] && echo "OPENSHIFT_SERVER_url is set" || echo "OPENSHIFT_SERVER_url is NOT set"
+
+
+  
+  openshift_deploy:
+    name: Deploys to Openshift
+    runs-on: ubuntu-latest
+    environment: env
+
+    steps:
+      - name: Code checkout
+        uses: actions/checkout@v4
+
+      - name: Install CLI tools from GitHub
+        uses: redhat-actions/openshift-tools-installer@v3
+        with:
+        # Search through these projects' GitHub releases, instead of the OpenShift Mirror.
+        # https://docs.github.com/en/actions/reference/authentication-in-a-workflow
+        source: "github"
+
+        # Using GitHub token from the github context
+        github_pat: $GITHUB_TOKEN
+
+        s2i: "1.2"
+        tkn: "0.17"
+
+      - name: Authenticate and set context
+        uses: redhat-actions/oc-login@v2
+        env:
+          # These can be stored in secrets, if desired.
+          OPENSHIFT_USER: yassinekarami-dev
+          OPENSHIFT_NAMESPACE: ${{ env.OPENSHIFT_NAMESPACE }}
+          
+        with:
+          openshift_server_url: "${{env.OPENSHIFT_SERVER_URL}}"
+          openshift_token: "${{env.OPENSHIFT_TOKEN}}"
+
+          insecure_skip_tls_verify: true
+          # Optional - this sets your Kubernetes context's current namespace after logging in.
+          namespace: ${{ env.OPENSHIFT_NAMESPACE }}
+
+      - name: Verify OpenShift connection
+        run: |
+          oc whoami
+          oc project
+          oc get pods
+
+
+
+
+
