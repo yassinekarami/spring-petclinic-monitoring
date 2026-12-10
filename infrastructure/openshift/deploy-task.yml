@@ -1,0 +1,15 @@
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: deploy-petclinic-task
+  namespace: yassinekarami-dev
+spec:
+  workspaces:
+    - name: source
+  steps:
+    - image: quay.io/openshift/origin-cli:latest
+      workingDir: $(workspaces.source.path)
+      script: |
+        set -e
+          oc apply -f kubernetes/namespace.yml
+          oc apply -f kubernetes/petclinic.yml

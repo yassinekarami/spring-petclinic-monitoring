@@ -33,6 +33,7 @@ jobs:
           [ -n "$OPENSHIFT_TOKEN" ] && echo "OPENSHIFT_TOKEN is set" || echo "OPENSHIFT_TOKEN is NOT set"
           [ -n "$OPENSHIFT_SERVER_URL" ] && echo "OPENSHIFT_SERVER_URL is set" || echo "OPENSHIFT_SERVER_URL is NOT set"
           [ -n "$CREATE_IMAGESTREAM" ] && echo "CREATE_IMAGESTREAM is set" || echo "CREATE_IMAGESTREAM is NOT set"
+          [ -n "$CREATE_BUILDCONFIG" ] && echo "CREATE_BUILDCONFIG is set" || echo "CREATE_BUILDCONFIG is NOT set"
 
   openshift_build:
     name: Build
@@ -43,12 +44,15 @@ jobs:
       - name: Code checkout
         uses: actions/checkout@v4
       
-      # - name: Install CLI tools from GitHub
-      #   uses: redhat-actions/openshift-tools-installer@v3
-      #   source: "github"
-      #   github_pat: ${{env.GITHUB_TOKEN}}
-      #   s2i: "1.2"
-      #   tkn: "0.17"
+      - name: Install CLI tools from OpenShift Mirror
+        uses: redhat-actions/openshift-tools-installer@v3
+        with:
+          # "mirror" is the default source, so this is optional.
+          source: "mirror"
+          # Channel names like "stable-4.22" install the newest 4.22.z patch.
+          oc: "stable-4.22"
+         # This exact version will install version 0.11.0 of Tekton, no other version.
+          tkn: "0.11.0"
       
       - name: Authenticate and set context
         uses: redhat-actions/oc-login@v2
