@@ -51,8 +51,8 @@ jobs:
           source: "mirror"
           # Channel names like "stable-4.22" install the newest 4.22.z patch.
           oc: "stable-4.22"
-         # This exact version will install version 0.11.0 of Tekton, no other version.
-          tkn: "0.11.0"
+         # This exact version will install version 1.24.4 of Tekton, no other version.
+          tkn: "1.24.4"
       
       - name: Authenticate and set context
         uses: redhat-actions/oc-login@v2
