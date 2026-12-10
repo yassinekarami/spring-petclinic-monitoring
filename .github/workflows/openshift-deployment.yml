@@ -54,7 +54,8 @@ jobs:
           OPENSHIFT_NAMESPACE: ${{ env.OPENSHIFT_NAMESPACE }}
           
         with:
-          openshift_server_url: "${{env.OPENSHIFT_SERVER_URL}}"
+       #   openshift_server_url: "${{env.OPENSHIFT_SERVER_URL}}"
+          openshift_server_url: "https://api.rm3.7wse.p1.openshiftapps.com:6443"
           openshift_token: "${{env.OPENSHIFT_TOKEN}}"
 
           insecure_skip_tls_verify: true
