@@ -60,7 +60,7 @@ jobs:
 
           insecure_skip_tls_verify: true
           # Optional - this sets your Kubernetes context's current namespace after logging in.
-          namespace: ${{ env.OPENSHIFT_NAMESPACE }}
+          namespace: yassinekarami_dev
 
       - name: Verify OpenShift connection
         run: |
